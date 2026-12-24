@@ -36,9 +36,18 @@ spring:
     listener:
       ack-mode: record
 jwt:
-  secret: ${JWT_SECRET}
+  secret: ${JWT_SECRET:11J7NkX1ccNkUMFsqw78LwCauL4VP/WLS6ECZWcSegE=}
   access-token-expiration: 900000
   refresh-token-expiration: 604800000
 server:
   port: ${SERVER_PORT:8081}
 
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true

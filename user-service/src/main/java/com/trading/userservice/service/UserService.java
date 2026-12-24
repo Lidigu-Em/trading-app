@@ -7,6 +7,9 @@ import com.trading.userservice.mapper.UserMapper;
 import com.trading.userservice.repository.UseService;
 import com.trading.userservice.repository.UserRepository;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +19,7 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.math.BigDecimal;
+import java.security.Key;
 import java.util.Date;
 
 @Service
@@ -35,7 +39,7 @@ public class UserService implements UseService {
     @Value("${jwt.refresh-token-expiration}")
     private long refreshTokenExpiration;
     @Value("${jwt.secret}")
-    private final SecretKey jwtSecretKey;
+    private String secret;
 
     @Override
     public AuthResponse register(RegisterRequest request) {
@@ -73,7 +77,7 @@ public class UserService implements UseService {
                 refreshToken
         );
     }
-    private String generateAccessToken(String id, String email) {
+    private String generateAccessToken(String userId, String email) {
 
         Date now = new Date();
 
@@ -82,14 +86,14 @@ public class UserService implements UseService {
         );
 
         return Jwts.builder()
-                .subject(id)
-                .claim("email", email)
+                .subject(email)
+                .claim("userId", userId)
                 .issuedAt(now)
                 .expiration(expiration)
-                .signWith(jwtSecretKey)
+                .signWith(getSignInKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
-    private String generateRefreshToken(String id) {
+    private String generateRefreshToken(String userId) {
 
         Date now = new Date();
 
@@ -98,12 +102,18 @@ public class UserService implements UseService {
         );
 
         return Jwts.builder()
-                .subject(id)
+                .subject(userId)
                 .issuedAt(now)
                 .expiration(expiration)
-                .signWith(jwtSecretKey)
+                .signWith(getSignInKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
+
+    private Key getSignInKey() {
+        byte[] keyBytes = Decoders.BASE64.decode(secret);
+        return Keys.hmacShaKeyFor(keyBytes);
+    }
+
     @Override
     public AuthResponse login(LoginRequest request) {
 
