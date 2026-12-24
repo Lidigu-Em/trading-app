@@ -21,7 +21,7 @@ public class Stock {
     @Column(nullable = false)
     private String companyName;
     @Column(nullable = false ,precision = 15, scale = 2)
-    private BigDecimal initialPrize;
+    private BigDecimal initialPrice;
     @Column(nullable = false)
     private String exchange;
     @Column(nullable = false)

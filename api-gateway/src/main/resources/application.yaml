@@ -22,23 +22,23 @@ spring:
             - id: user-service
               uri: lb://user-service
               predicates:
-                - Path=/api/users/**,/api/auth/**
+                - Path=/api/v1/users/**
             - id: market-data-service
               uri: lb://market-data-service
               predicates:
-                - Path=/api/market-data/**,/ws/**
+                - Path=/api/v1/market/**,/ws/**
             - id: order-service
               uri: lb://order-service
               predicates:
-                - Path=/api/orders/**
+                - Path=/api/v1/orders/**
             - id: portfolio-service
               uri: lb://portfolio-service
               predicates:
-                - Path=/api/portfolio/**
+                - Path=/api/v1/portfolio/**
             - id: notification-service
               uri: lb://notification-service
               predicates:
-                - Path=/api/notifications/**
+                - Path=/api/v1/notifications/**
 eureka:
   client:
     register-with-eureka: true

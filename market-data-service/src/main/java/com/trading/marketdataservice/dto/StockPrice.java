@@ -7,7 +7,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-public record StockPrize(
+public record StockPrice(
         @NotNull(message = "Stock symbol is required")
         String symbol,
         String companyName,

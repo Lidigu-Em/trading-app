@@ -1,6 +1,6 @@
 package com.trading.marketdataservice.controller;
 
-import com.trading.marketdataservice.dto.StockPrize;
+import com.trading.marketdataservice.dto.StockPrice;
 import com.trading.marketdataservice.entity.Stock;
 import com.trading.marketdataservice.service.MarketDataService;
 import lombok.RequiredArgsConstructor;
@@ -22,14 +22,14 @@ public class MarketDataController {
     private final MarketDataService marketDataService;
 
     @GetMapping("/stocks")
-    public ResponseEntity<List<StockPrize>> getAllStocks(){
+    public ResponseEntity<List<StockPrice>> getAllStocks(){
         return ResponseEntity.ok(
                 marketDataService.getAllPrices()
         );
     }
 
     @GetMapping("/stocks/{symbol}")
-    public ResponseEntity<StockPrize> getStockPrize(
+    public ResponseEntity<StockPrice> getStockPrice(
             @PathVariable String symbol
     ){
         return ResponseEntity.ok(marketDataService.getPrice(symbol.toUpperCase()));

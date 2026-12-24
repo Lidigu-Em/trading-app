@@ -12,18 +12,18 @@ import java.math.BigDecimal;
 @FeignClient(name = "user-service")
 public interface UserServiceClient {
 
-    @GetMapping("/users/{userId}")
+    @GetMapping("/api/v1/users/{userId}")
     UserResponse getUserById(
             @PathVariable("userId") String userId
     );
 
-    @PostMapping("/users/{userId}/funds/deduct")
+    @PostMapping("/api/v1/users/{userId}/funds/deduct")
     UserResponse deductFunds(
             @PathVariable("userId") String userId,
             @RequestParam("amount") BigDecimal amount
     );
 
-    @PostMapping("/users/{userId}/funds/credit")
+    @PostMapping("/api/v1/users/{userId}/funds/credit")
     UserResponse creditFunds(
             @PathVariable("userId") String userId,
             @RequestParam("amount") BigDecimal amount

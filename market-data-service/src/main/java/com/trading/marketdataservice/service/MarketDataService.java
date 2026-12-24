@@ -1,7 +1,7 @@
 package com.trading.marketdataservice.service;
 
 import com.trading.marketdataservice.dto.StockPriceUpdatedEvent;
-import com.trading.marketdataservice.dto.StockPrize;
+import com.trading.marketdataservice.dto.StockPrice;
 import com.trading.marketdataservice.entity.Stock;
 import com.trading.marketdataservice.repository.MarkDataService;
 import com.trading.marketdataservice.repository.StockRepository;
@@ -34,10 +34,10 @@ public class MarketDataService implements MarkDataService {
     private final SimpMessagingTemplate messagingTemplate;
     private static final String PRICE_UPDATED_TOPIC = "stock.price.updated";
     private final KafkaTemplate<String, StockPriceUpdatedEvent> kafkaTemplate;
-    private final Map<String, StockPrize> stockPrices = new ConcurrentHashMap<>();
+    private final Map<String, StockPrice> stockPrices = new ConcurrentHashMap<>();
 
     @PostConstruct
-    public void initializePrizes() {
+    public void initializePrices() {
         log.info("Loading stock data...");
         List<Stock> stocks = stockRepository.findByActiveTrue();
         if (stocks.isEmpty()) {
@@ -45,8 +45,8 @@ public class MarketDataService implements MarkDataService {
             return;
         }
         stocks.forEach(stock -> {
-            BigDecimal initialPrice = stock.getInitialPrize();
-            StockPrize stockPrize = new StockPrize(
+            BigDecimal initialPrice = stock.getInitialPrice();
+            StockPrice stockPrice = new StockPrice(
                     stock.getSymbol(),
                     stock.getCompanyName(),
                     initialPrice,
@@ -58,8 +58,8 @@ public class MarketDataService implements MarkDataService {
                     0L,                    // volume
                     LocalDateTime.now()
             );
-            stockPrices.put(stock.getSymbol(), stockPrize);
-            log.info("loaded stock: {} at {}", stock.getSymbol(), stock.getInitialPrize());
+            stockPrices.put(stock.getSymbol(), stockPrice);
+            log.info("loaded stock: {} at {}", stock.getSymbol(), stock.getInitialPrice());
         });
         log.info("Successfully loaded {} active stocks into market data cache",
                 stockPrices.size());
@@ -88,7 +88,7 @@ public class MarketDataService implements MarkDataService {
             BigDecimal changePercent = change
                     .multiply(BigDecimal.valueOf(100))
                     .divide(current.open(), 2, RoundingMode.HALF_UP);
-            StockPrize updated = new StockPrize(
+            StockPrice updated = new StockPrice(
                     current.symbol(),
                     current.companyName(),
                     newPrice,
@@ -133,7 +133,7 @@ public class MarketDataService implements MarkDataService {
     }
 
     @Override
-    public List<StockPrize> getAllPrices() {
+    public List<StockPrice> getAllPrices() {
         if (stockPrices.isEmpty()) {
             log.warn("No stock prices available");
             return List.of();
@@ -142,17 +142,17 @@ public class MarketDataService implements MarkDataService {
     }
 
     @Override
-    public StockPrize getPrice(String symbol) {
+    public StockPrice getPrice(String symbol) {
         String normalizedSymbol = symbol.toUpperCase(Locale.ROOT);
         // 1. Check Redis first
-        StockPrize cached = (StockPrize) redisTemplate.opsForValue()
+        StockPrice cached = (StockPrice) redisTemplate.opsForValue()
                 .get(PRICE_KEY_PREFIX + normalizedSymbol);
         if (cached != null) {
             log.debug("Stock price retrieved from Redis: {}", normalizedSymbol);
             return cached;
         }
         // 2. Fall back to local cache
-        StockPrize price = stockPrices.get(normalizedSymbol);
+        StockPrice price = stockPrices.get(normalizedSymbol);
         if (price == null) {
             throw new RuntimeException(
                     "Stock not found: " + normalizedSymbol

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 @FeignClient(name = "market-data-service")
 public interface MarketDataClient {
 
-    @GetMapping("/stocks/{symbol}")
+    @GetMapping("/api/v1/market/stocks/{symbol}")
     MarketPriceResponse getStockPrice(
             @PathVariable("symbol") String symbol
     );

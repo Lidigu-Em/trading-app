@@ -1,6 +1,6 @@
 package com.trading.marketdataservice.config;
 
-import com.trading.marketdataservice.dto.StockPrize;
+import com.trading.marketdataservice.dto.StockPrice;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -12,9 +12,9 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 public class RedisConfig {
 
     @Bean
-    public RedisTemplate<String, StockPrize> redisTemplate(
+    public RedisTemplate<String, StockPrice> redisTemplate(
             RedisConnectionFactory connectionFactory) {
-        RedisTemplate<String, StockPrize> template = new RedisTemplate<>();
+        RedisTemplate<String, StockPrice> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
         template.setKeySerializer(new StringRedisSerializer());
         template.setValueSerializer(
