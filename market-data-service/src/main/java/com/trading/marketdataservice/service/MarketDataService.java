@@ -29,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MarketDataService implements MarkDataService {
 
     private final StockRepository stockRepository;
-    private final RedisTemplate<String, Object> redisTemplate;
+    private final RedisTemplate<String, StockPrice> redisTemplate;
     private static final  String PRICE_KEY_PREFIX = "stock:price:";
     private final SimpMessagingTemplate messagingTemplate;
     private static final String PRICE_UPDATED_TOPIC = "stock.price.updated";
@@ -145,7 +145,7 @@ public class MarketDataService implements MarkDataService {
     public StockPrice getPrice(String symbol) {
         String normalizedSymbol = symbol.toUpperCase(Locale.ROOT);
         // 1. Check Redis first
-        StockPrice cached = (StockPrice) redisTemplate.opsForValue()
+        StockPrice cached = redisTemplate.opsForValue()
                 .get(PRICE_KEY_PREFIX + normalizedSymbol);
         if (cached != null) {
             log.debug("Stock price retrieved from Redis: {}", normalizedSymbol);
