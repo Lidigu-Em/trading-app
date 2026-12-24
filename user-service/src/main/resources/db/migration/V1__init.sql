@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS users (
+    id VARCHAR(255) PRIMARY KEY,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL UNIQUE,
+    first_name VARCHAR(255) NOT NULL,
+    last_name VARCHAR(255) NOT NULL,
+    wallet_balance NUMERIC(15, 2) NOT NULL DEFAULT 0.00,
+    status VARCHAR(255) DEFAULT 'ACTIVE',
+    created_at TIMESTAMP(6)
+);
