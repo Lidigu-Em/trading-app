@@ -28,7 +28,7 @@ public class NotificationService {
 
 
     @KafkaListener(
-            topics = "order-placed",
+            topics = "order.created",
             groupId = "notification-service-group"
     )
     public void consumeOrderPlaced(
@@ -39,7 +39,8 @@ public class NotificationService {
             String userId = (String) payload.get("userId");
             String orderId = (String) payload.get("orderId");
             String symbol = (String) payload.get("symbol");
-            String orderType = (String) payload.get("orderType");
+            Object rawType = payload.get("type") != null ? payload.get("type") : payload.get("orderType");
+            String orderType = rawType != null ? rawType.toString() : "ORDER";
             String email = (String) payload.get("email");
 
             if (userId == null || orderId == null) {
@@ -64,7 +65,7 @@ public class NotificationService {
         }
     }
     @KafkaListener(
-            topics = "order-status",
+            topics = "order.executed",
             groupId = "notification-service-group"
     )
     public void consumeOrderExecuted(
@@ -75,7 +76,8 @@ public class NotificationService {
             String userId = (String) payload.get("userId");
             String orderId = (String) payload.get("orderId");
             String symbol = (String) payload.get("symbol");
-            String orderType = (String) payload.get("orderType");
+            Object rawType = payload.get("type") != null ? payload.get("type") : payload.get("orderType");
+            String orderType = rawType != null ? rawType.toString() : "ORDER";
             String email = (String) payload.get("email");
 
             if (userId == null || orderId == null) {
@@ -98,7 +100,7 @@ public class NotificationService {
         }
     }
     @KafkaListener(
-            topics = "order-status",
+            topics = "order.failed",
             groupId = "notification-service-group"
     )
     public void consumeOrderFailed(
@@ -109,7 +111,8 @@ public class NotificationService {
             String userId = (String) payload.get("userId");
             String orderId = (String) payload.get("orderId");
             String symbol = (String) payload.get("symbol");
-            String reason = (String) payload.get("reason");
+            Object rawReason = payload.get("failureReason") != null ? payload.get("failureReason") : payload.get("reason");
+            String reason = rawReason != null ? rawReason.toString() : null;
             String email = (String) payload.get("email");
 
             if (userId == null || orderId == null) {
@@ -131,7 +134,7 @@ public class NotificationService {
         }
     }
     @KafkaListener(
-            topics = "order-status",
+            topics = "order.cancelled",
             groupId = "notification-service-group"
     )
     public void consumeOrderCancelled(

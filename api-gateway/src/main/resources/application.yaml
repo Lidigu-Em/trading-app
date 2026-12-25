@@ -18,6 +18,8 @@ spring:
             locator:
               enabled: true
               lower-case-service-id: true
+          default-filters:
+            - JwtAuthFilter
           routes:
             - id: user-service
               uri: lb://user-service
